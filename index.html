@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Voice AI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0f0f0f;
+      color: white;
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+    }
+    #status {
+      font-size: 1.3rem;
+      margin-bottom: 40px;
+      min-height: 60px;
+      opacity: 0.9;
+    }
+    #mic {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: #1a1a1a;
+      border: 4px solid #333;
+      color: white;
+      font-size: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+    #mic.listening {
+      background: #e63946;
+      border-color: #ff6b6b;
+      transform: scale(1.1);
+    }
+    #mic.speaking {
+      background: #2a9d8f;
+      border-color: #4ecdc4;
+    }
+    p {
+      margin-top: 40px;
+      font-size: 0.9rem;
+      opacity: 0.5;
+    }
+  </style>
+</head>
+<body>
+  <div id="status">Tap the button and speak</div>
+  <div id="mic">🎤</div>
+  <p>Voice only mode</p>
+
+  <script>
+    const status = document.getElementById('status');
+    const mic = document.getElementById('mic');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    let isListening = false;
+
+    mic.addEventListener('click', () => {
+      if (isListening) {
+        recognition.stop();
+        return;
+      }
+      startListening();
+    });
+
+    function startListening() {
+      isListening = true;
+      mic.classList.add('listening');
+      mic.classList.remove('speaking');
+      status.textContent = "Listening...";
+      recognition.start();
+    }
+
+    recognition.onresult = async (event) => {
+      const text = event.results[0][0].transcript;
+      status.textContent = "Thinking...";
+      mic.classList.remove('listening');
+
+      // Temporary simple reply (we will replace this with real AI next)
+      const reply = await getAIReply(text);
+      speak(reply);
+    };
+
+    recognition.onerror = () => {
+      status.textContent = "Sorry, I didn't catch that. Try again.";
+      resetMic();
+    };
+
+    recognition.onend = () => {
+      isListening = false;
+    };
+
+    function speak(text) {
+      status.textContent = "Speaking...";
+      mic.classList.add('speaking');
+
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'en-US';
+      utterance.rate = 1;
+      utterance.pitch = 1;
+
+      utterance.onend = () => {
+        status.textContent = "Tap to speak again";
+        resetMic();
+      };
+
+      speechSynthesis.speak(utterance);
+    }
+
+    function resetMic() {
+      mic.classList.remove('listening', 'speaking');
+      isListening = false;
+    }
+
+    // Temporary AI function (placeholder)
+    async function getAIReply(userText) {
+      // For now it just replies simply.
+      // Next step we will connect a real AI.
+      return "I heard you say: " + userText + ". Real AI connection coming next.";
+    }
+  </script>
+</body>
+</html>
